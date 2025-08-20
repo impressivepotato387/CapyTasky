@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CapyTasky - Task Manager</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Poppins:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --capy-brown: #6B4F3D;
+            --capy-light: #D7C4B8;
+            --capy-accent: #8B5A2B;
+            --capy-green: #5A7247;
+            --capy-cream: #F5EDE2;
+            --capy-dark: #3E2723;
+            --capy-pink: #E8B4B8;
+            --text-dark: #3E2723;
+            --text-medium: #5D4037;
+            --text-light: #8D6E63;
+            --shadow: 0 4px 12px rgba(107, 79, 61, 0.15);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-dark);
+            background-color: var(--capy-cream);
+            background-image: url('https://www.transparenttextures.com/patterns/paper-fibers.png');
+            line-height: 1.5;
+        }
+
+        header {
+            background-color: var(--capy-brown);
+            padding: 15px 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .logo h1 {
+            font-family: 'Comic Neue', cursive;
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .logo span {
+            color: var(--capy-light);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 15px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: var(--transition);
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        nav a:hover {
+            background-color: var(--capy-accent);
+            transform: translateY(-2px);
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 30px;
+        }
+
+        .task-board {
+            background-color: white;
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            background-image: url('https://www.transparenttextures.com/patterns/rice-paper.png');
+            border: 1px solid rgba(107, 79, 61, 0.1);
+        }
+
+        .board-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px dashed var(--capy-light);
+        }
+
+        .board-header h2 {
+            font-family: 'Comic Neue', cursive;
+            color: var(--capy-brown);
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .add-task-btn {
+            background-color: var(--capy-brown);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+        }
+
+        .add-task-btn:hover {
+            background-color: var(--capy-accent);
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(107, 79, 61, 0.2);
+        }
+
+        .task-columns {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .task-card {
+            background-color: var(--capy-cream);
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--capy-light);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .task-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(to right, var(--capy-brown), var(--capy-green));
+        }
+
+        .task-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 8px 20px rgba(107, 79, 61, 0.2);
+        }
+
+        .task-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .task-checkbox {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--capy-green);
+            cursor: pointer;
+        }
+
+        .task-card h3 {
+            font-size: 17px;
+            margin-bottom: 0;
+            color: var(--capy-dark);
+            font-weight: 600;
+        }
+
+        .completed-task {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+
+        .task-card p {
+            color: var(--text-medium);
+            margin-bottom: 15px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .task-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: var(--text-light);
+        }
+
+        .task-priority {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background-color: rgba(232, 180, 184, 0.3);
+            color: #C45C4A;
+        }
+
+        .priority-medium {
+            background-color: rgba(139, 90, 43, 0.1);
+            color: var(--capy-accent);
+        }
+
+        .priority-low {
+            background-color: rgba(90, 114, 71, 0.1);
+            color: var(--capy-green);
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .pomodoro-container {
+            background-color: white;
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            background-image: url('https://www.transparenttextures.com/patterns/rice-paper.png');
+            text-align: center;
+            border: 1px solid rgba(107, 79, 61, 0.1);
+        }
+
+        .pomodoro-container h3 {
+            font-family: 'Comic Neue', cursive;
+            color: var(--capy-brown);
+            margin-bottom: 20px;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .timer-display {
+            font-size: 52px;
+            font-weight: bold;
+            color: var(--capy-dark);
+            margin: 20px 0;
+            font-family: 'Poppins', monospace;
+            letter-spacing: 1px;
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .timer-btn {
+            background-color: var(--capy-brown);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .timer-btn:hover {
+            background-color: var(--capy-accent);
+            transform: translateY(-2px);
+        }
+
+        .timer-settings {
+            margin-top: 15px;
+        }
+
+        .timer-settings label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--text-medium);
+            font-size: 14px;
+        }
+
+        .timer-settings input {
+            width: 70px;
+            padding: 8px;
+            border: 1px solid var(--capy-light);
+            border-radius: 8px;
+            text-align: center;
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: 10px;
+        }
+
+        .quote-container {
+            background-color: white;
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            background-image: url('https://www.transparenttextures.com/patterns/rice-paper.png');
+            position: relative;
+            border: 1px solid rgba(107, 79, 61, 0.1);
+        }
+
+        .quote-container h3 {
+            font-family: 'Comic Neue', cursive;
+            color: var(--capy-brown);
+            margin-bottom: 15px;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .quote-text {
+            font-style: italic;
+            color: var(--text-medium);
+            margin-bottom: 10px;
+            font-size: 16px;
+            line-height: 1.6;
+            font-family: 'Comic Neue', cursive;
+        }
+
+        .quote-author {
+            text-align: right;
+            color: var(--text-light);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .capy-icon {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            font-size: 40px;
+            color: var(--capy-light);
+            opacity: 0.8;
+        }
+
+        .stats-container {
+            background-color: white;
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            background-image: url('https://www.transparenttextures.com/patterns/rice-paper.png');
+            border: 1px solid rgba(107, 79, 61, 0.1);
+        }
+
+        .stats-container h3 {
+            font-family: 'Comic Neue', cursive;
+            color: var(--capy-brown);
+            margin-bottom: 20px;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .stats-content {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--capy-dark);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        .priority-stats {
+            border-top: 1px dashed var(--capy-light);
+            padding-top: 15px;
+        }
+
+        .priority-stats h4 {
+            margin-bottom: 10px;
+            color: var(--text-medium);
+        }
+
+        .priority-stat {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .about-container {
+            background-color: white;
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            background-image: url('https://www.transparenttextures.com/patterns/rice-paper.png');
+            border: 1px solid rgba(107, 79, 61, 0.1);
+            display: none;
+        }
+
+        .about-container h2 {
+            font-family: 'Comic Neue', cursive;
+            color: var(--capy-brown);
+            margin-bottom: 15px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .about-container p {
+            margin-bottom: 15px;
+            color: var(--text-medium);
+        }
+
+        .about-container ul {
+            margin-left: 20px;
+            margin-bottom: 15px;
+            color: var(--text-medium);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 18px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: var(--shadow);
+            background-image: url('https://www.transparenttextures.com/patterns/rice-paper.png');
+            position: relative;
+            border: 1px solid rgba(107, 79, 61, 0.1);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: var(--transition);
+        }
+
+        .close-modal:hover {
+            color: var(--capy-brown);
+            transform: rotate(90deg);
+        }
+
+        .modal h2 {
+            font-family: 'Comic Neue', cursive;
+            color: var(--capy-brown);
+            margin-bottom: 20px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-medium);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--capy-light);
+            border-radius: 8px;
+            background-color: rgba(255, 255, 255, 0.7);
+            font-family: 'Poppins', sans-serif;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--capy-brown);
+            box-shadow: 0 0 0 3px rgba(107, 79, 61, 0.1);
+            background-color: white;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background-color: var(--capy-brown);
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--capy-accent);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(107, 79, 61, 0.2);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            border: 1px solid var(--capy-light);
+            color: var(--text-medium);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--capy-light);
+            transform: translateY(-2px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-state i {
+            font-size: 50px;
+            margin-bottom: 15px;
+            color: var(--capy-light);
+        }
+
+        @media (max-width: 900px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                grid-row: 1;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .header-container {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .timer-controls {
+                flex-wrap: wrap;
+            }
+
+            .task-columns {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-5px);
+            }
+
+            100% {
+                transform: translateY(0px);
+            }
+        }
+
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .capy-cam-container {
+            background-color: white;
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            background-image: url('https://www.transparenttextures.com/patterns/rice-paper.png');
+            border: 1px solid rgba(107, 79, 61, 0.1);
+        }
+
+        .capy-cam-container h3 {
+            font-family: 'Comic Neue', cursive;
+            color: var(--capy-brown);
+            margin-bottom: 15px;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .capy-cam-link {
+            display: block;
+            text-decoration: none;
+            color: var(--text-dark);
+            transition: var(--transition);
+        }
+
+        .capy-cam-link:hover {
+            transform: translateY(-3px);
+        }
+
+        .capy-cam-image {
+            width: 100%;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 2px solid var(--capy-light);
+            transition: var(--transition);
+        }
+
+        .capy-cam-link:hover .capy-cam-image {
+            border-color: var(--capy-brown);
+            box-shadow: 0 4px 12px rgba(107, 79, 61, 0.2);
+        }
+
+        .capy-cam-text {
+            display: block;
+            text-align: center;
+            font-weight: 500;
+            color: var(--capy-brown);
+            transition: var(--transition);
+        }
+
+        .capy-cam-link:hover .capy-cam-text {
+            color: var(--capy-accent);
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <img src="../assets/capytasky.jpeg" alt="CapyTasky" class="floating">
+                <h1>Capy<span>Tasky</span></h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#"><i class="fas fa-home"></i> Home</a></li>
+                    <li><a href="#tasks-section"><i class="fas fa-tasks"></i> Tasks</a></li>
+                    <li><a href="#stats"><i class="fas fa-chart-pie"></i> Stats</a></li>
+                    <li><a href="#about"><i class="fas fa-info-circle"></i> About</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <main class="task-board" id="tasks-section">
+            <div class="board-header">
+                <h2><i class="fas fa-clipboard-list"></i> Your Task Board</h2>
+                <button class="add-task-btn" id="add-task-btn">
+                    <i class="fas fa-plus"></i> Add Task
+                </button>
+            </div>
+
+            <div class="task-columns" id="task-list">
+                <div class="empty-state">
+                    <i class="fas fa-water"></i>
+                    <h3>No tasks yet!</h3>
+                    <p>Add your first task to get started</p>
+                </div>
+            </div>
+
+            <div class="about-container" id="about">
+                <h2><i class="fas fa-info-circle"></i> About CapyTasky</h2>
+                <p>CapyTasky is your friendly task manager inspired by the calm and collected nature of capybaras.</p>
+                <p>Features:</p>
+                <ul>
+                    <li>Task management with priorities</li>
+                    <li>Pomodoro timer for focus</li>
+                    <li>Task completion tracking</li>
+                    <li>Statistics to monitor your progress</li>
+                    <li>Inspiring capybara wisdom</li>
+                </ul>
+                <p>Stay productive while keeping calm like a capybara!</p>
+            </div>
+        </main>
+
+        <aside class="sidebar">
+            <div class="pomodoro-container">
+                <h3><i class="fas fa-clock"></i> Capy Focus Timer</h3>
+                <div class="timer-display" id="timer-display">25:00</div>
+                <div class="timer-controls">
+                    <button class="timer-btn" id="start-timer"><i class="fas fa-play"></i> Start</button>
+                    <button class="timer-btn" id="pause-timer"><i class="fas fa-pause"></i> Pause</button>
+                    <button class="timer-btn" id="reset-timer"><i class="fas fa-redo"></i> Reset</button>
+                </div>
+                <div class="timer-settings">
+                    <label for="work-duration">Work Duration (minutes):</label>
+                    <input type="number" id="work-duration" min="1" max="60" value="25">
+
+                    <label for="break-duration">Break Duration (minutes):</label>
+                    <input type="number" id="break-duration" min="1" max="30" value="5">
+                </div>
+            </div>
+
+            <div class="quote-container">
+                <h3><i class="fas fa-quote-left"></i> Capy Wisdom</h3>
+                <p class="quote-text" id="capy-quote">"Take it slow and steady, just like a capybara in a warm bath."
+                </p>
+                <p class="quote-author" id="quote-author">- Capy Guru</p>
+                <i class="fas fa-otter capy-icon floating"></i>
+            </div>
+
+            <div class="capy-cam-container">
+                <h3><i class="fas fa-video"></i> Capy Cam</h3>
+                <a href="https://www.youtube.com/live/B0km_GpFMKw?si=MEcc7-Lj08YsfDMf" target="_blank"
+                    class="capy-cam-link">
+                    <img src="../assets/capystudy.jpeg" alt="Capy Cam" class="capy-cam-image">
+                    <span class="capy-cam-text">Study With Capy</span>
+                </a>
+            </div>
+
+            <div class="stats-container" id="stats">
+                <h3><i class="fas fa-chart-pie"></i> Task Stats</h3>
+                <div class="stats-content">
+                    <div class="stat-item">
+                        <span class="stat-value" id="total-tasks">0</span>
+                        <span class="stat-label">Total Tasks</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="completed-tasks">0</span>
+                        <span class="stat-label">Completed</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="pending-tasks">0</span>
+                        <span class="stat-label">Pending</span>
+                    </div>
+                </div>
+                <div class="priority-stats">
+                    <h4>By Priority:</h4>
+                    <div class="priority-stat">
+                        <span>High:</span>
+                        <span id="high-priority">0</span>
+                    </div>
+                    <div class="priority-stat">
+                        <span>Medium:</span>
+                        <span id="medium-priority">0</span>
+                    </div>
+                    <div class="priority-stat">
+                        <span>Low:</span>
+                        <span id="low-priority">0</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="modal" id="task-modal">
+        <div class="modal-content">
+            <span class="close-modal" id="close-modal">&times;</span>
+            <h2><i class="fas fa-plus-circle"></i> Add New Task</h2>
+            <form id="task-form">
+                <div class="form-group">
+                    <label for="task-title"><i class="fas fa-heading"></i> Task Title</label>
+                    <input type="text" id="task-title" required placeholder="What needs to be done?">
+                </div>
+                <div class="form-group">
+                    <label for="task-description"><i class="fas fa-align-left"></i> Description</label>
+                    <textarea id="task-description" rows="3" placeholder="Add some details..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="task-due"><i class="fas fa-calendar-day"></i> Due Date</label>
+                    <input type="date" id="task-due">
+                </div>
+                <div class="form-group">
+                    <label for="task-priority"><i class="fas fa-exclamation-circle"></i> Priority</label>
+                    <select id="task-priority">
+                        <option value="low">Low (Chillin')</option>
+                        <option value="medium" selected>Medium (Busy Capy)</option>
+                        <option value="high">High (Emergency!)</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="cancel-task">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check"></i> Add Task
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const capyQuotes = [
+            {
+                quote: "Float through your tasks like a capybara in a hot spring - with calm and purpose.",
+                author: "Capy Zen Master"
+            },
+            {
+                quote: "Even the most productive capybaras take breaks. Remember to relax!",
+                author: "Wise Capybara"
+            },
+            {
+                quote: "Productivity is important, but so is floating peacefully in the water of life.",
+                author: "Capy Philosopher"
+            },
+            {
+                quote: "One task at a time, just like one cucumber slice at a time. Savor each bite!",
+                author: "Hungry Capybara"
+            },
+            {
+                quote: "When stressed, remember: we capybaras never rush and neither should you.",
+                author: "Chill Capy"
+            },
+            {
+                quote: "Teamwork makes the dream work - just ask my bird friends who sit on me all day.",
+                author: "Social Capybara"
+            },
+            {
+                quote: "A clean workspace is like a clean river - essential for happy floating!",
+                author: "Tidy Capybara"
+            },
+            {
+                quote: "Don't forget to hydrate! Water is a capybara's best friend.",
+                author: "Hydrated Capy"
+            }
+        ];
+
+        let tasks = [];
+
+        const taskList = document.getElementById('task-list');
+        const addTaskBtn = document.getElementById('add-task-btn');
+        const taskModal = document.getElementById('task-modal');
+        const closeModal = document.getElementById('close-modal');
+        const cancelTask = document.getElementById('cancel-task');
+        const taskForm = document.getElementById('task-form');
+        const capyQuote = document.getElementById('capy-quote');
+        const quoteAuthor = document.getElementById('quote-author');
+
+        const timerDisplay = document.getElementById('timer-display');
+        const startTimerBtn = document.getElementById('start-timer');
+        const pauseTimerBtn = document.getElementById('pause-timer');
+        const resetTimerBtn = document.getElementById('reset-timer');
+        const workDurationInput = document.getElementById('work-duration');
+        const breakDurationInput = document.getElementById('break-duration');
+
+        let timer;
+        let timeLeft = 25 * 60;
+        let isRunning = false;
+        let isWorkTime = true;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTasks();
+            showRandomQuote();
+            setInterval(showRandomQuote, 5 * 60 * 1000);
+            updateTimerDisplay();
+            setupTimerControls();
+            setupNavigation();
+        });
+
+        function renderTasks() {
+            taskList.innerHTML = '';
+
+            if (tasks.length === 0) {
+                taskList.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-water"></i>
+            <h3>No tasks yet!</h3>
+            <p>Add your first task to get started</p>
+          </div>
+        `;
+                updateStats();
+                return;
+            }
+
+            tasks.forEach(task => {
+                const taskCard = document.createElement('div');
+                taskCard.className = 'task-card';
+                taskCard.innerHTML = `
+          <div class="task-header">
+            <input type="checkbox" class="task-checkbox" data-id="${task.id}" ${task.completed ? 'checked' : ''}>
+            <h3 class="${task.completed ? 'completed-task' : ''}">${task.title || 'Untitled Task'}</h3>
+          </div>
+          ${task.description ? `<p class="${task.completed ? 'completed-task' : ''}">${task.description}</p>` : ''}
+          <div class="task-meta">
+            <span class="${task.completed ? 'completed-task' : ''}"><i class="fas fa-calendar-day"></i> ${task.due ? formatDate(task.due) : 'No due date'}</span>
+            <span class="task-priority priority-${task.priority} ${task.completed ? 'completed-task' : ''}">
+              <i class="fas fa-${getPriorityIcon(task.priority)}"></i> ${formatPriority(task.priority)}
+            </span>
+          </div>
+          <button class="task-delete-btn" data-id="${task.id}">
+            <i class="fas fa-trash"></i>
+          </button>
+        `;
+
+                const checkbox = taskCard.querySelector('.task-checkbox');
+                checkbox.addEventListener('change', (e) => {
+                    const taskId = parseInt(e.target.dataset.id);
+                    const task = tasks.find(t => t.id === taskId);
+                    if (task) {
+                        task.completed = e.target.checked;
+                        renderTasks();
+                    }
+                });
+
+                const deleteBtn = taskCard.querySelector('.task-delete-btn');
+                deleteBtn.addEventListener('click', () => deleteTask(task.id));
+
+                taskList.appendChild(taskCard);
+            });
+
+            updateStats();
+        }
+
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('en-US', options);
+        }
+
+        function getPriorityIcon(priority) {
+            switch (priority) {
+                case 'high': return 'exclamation-triangle';
+                case 'medium': return 'exclamation-circle';
+                default: return 'leaf';
+            }
+        }
+
+        function formatPriority(priority) {
+            switch (priority) {
+                case 'high': return 'Urgent!';
+                case 'medium': return 'Priority';
+                default: return 'Chill';
+            }
+        }
+
+        function updateStats() {
+            const totalTasks = tasks.length;
+            const completedTasks = tasks.filter(task => task.completed).length;
+            const pendingTasks = totalTasks - completedTasks;
+
+            const highPriority = tasks.filter(task => task.priority === 'high').length;
+            const mediumPriority = tasks.filter(task => task.priority === 'medium').length;
+            const lowPriority = tasks.filter(task => task.priority === 'low').length;
+
+            document.getElementById('total-tasks').textContent = totalTasks;
+            document.getElementById('completed-tasks').textContent = completedTasks;
+            document.getElementById('pending-tasks').textContent = pendingTasks;
+            document.getElementById('high-priority').textContent = highPriority;
+            document.getElementById('medium-priority').textContent = mediumPriority;
+            document.getElementById('low-priority').textContent = lowPriority;
+        }
+
+        function deleteTask(taskId) {
+            tasks = tasks.filter(task => task.id !== taskId);
+            renderTasks();
+            showNotification('Task Deleted', 'The task has been removed');
+        }
+
+        addTaskBtn.addEventListener('click', () => {
+            taskModal.style.display = 'flex';
+        });
+
+        closeModal.addEventListener('click', () => {
+            taskModal.style.display = 'none';
+        });
+
+        cancelTask.addEventListener('click', () => {
+            taskModal.style.display = 'none';
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === taskModal) {
+                taskModal.style.display = 'none';
+            }
+        });
+
+        taskForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const newTask = {
+                id: Date.now(), // Unique ID
+                title: document.getElementById('task-title').value,
+                description: document.getElementById('task-description').value,
+                due: document.getElementById('task-due').value,
+                priority: document.getElementById('task-priority').value,
+                completed: false
+            };
+
+            tasks.push(newTask);
+            renderTasks();
+            taskModal.style.display = 'none';
+            taskForm.reset();
+
+            showNotification('Task Added!', 'Your new task is ready to go!');
+        });
+
+
+        function setupNavigation() {
+            document.querySelectorAll('nav a').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const target = link.getAttribute('href');
+
+                    if (target.startsWith('#')) {
+                        const targetId = target.substring(1);
+                        const targetElement = document.getElementById(targetId);
+
+                        if (targetElement) {
+                            document.querySelector('.task-board > .task-columns').style.display = 'none';
+                            document.querySelector('.about-container').style.display = 'none';
+
+                            if (targetId === 'tasks-section') {
+                                document.querySelector('.task-board > .task-columns').style.display = 'grid';
+                                document.querySelector('.about-container').style.display = 'none';
+                                window.scrollTo({
+                                    top: document.getElementById('tasks-section').offsetTop - 20,
+                                    behavior: 'smooth'
+                                });
+                            } else if (targetId === 'about') {
+                                document.querySelector('.task-board > .task-columns').style.display = 'none';
+                                document.querySelector('.about-container').style.display = 'block';
+                            } else if (targetId === 'stats') {
+                                document.querySelector('.task-board > .task-columns').style.display = 'grid';
+                                document.querySelector('.stats-container').scrollIntoView({ behavior: 'smooth' });
+                            }
+                        }
+                    }
+                });
+            });
+        }
+
+        function showRandomQuote() {
+            const randomIndex = Math.floor(Math.random() * capyQuotes.length);
+            capyQuote.textContent = capyQuotes[randomIndex].quote;
+            quoteAuthor.textContent = `- ${capyQuotes[randomIndex].author}`;
+
+            capyQuote.style.opacity = 0;
+            quoteAuthor.style.opacity = 0;
+            setTimeout(() => {
+                capyQuote.style.transition = 'opacity 0.5s ease';
+                quoteAuthor.style.transition = 'opacity 0.5s ease';
+                capyQuote.style.opacity = 1;
+                quoteAuthor.style.opacity = 1;
+            }, 10);
+        }
+
+        function setupTimerControls() {
+            startTimerBtn.addEventListener('click', startTimer);
+            pauseTimerBtn.addEventListener('click', pauseTimer);
+            resetTimerBtn.addEventListener('click', resetTimer);
+
+            workDurationInput.addEventListener('change', () => {
+                if (!isRunning) {
+                    timeLeft = workDurationInput.value * 60;
+                    updateTimerDisplay();
+                }
+            });
+
+            breakDurationInput.addEventListener('change', () => {
+                if (!isRunning && !isWorkTime) {
+                    timeLeft = breakDurationInput.value * 60;
+                    updateTimerDisplay();
+                }
+            });
+        }
+
+        function startTimer() {
+            if (!isRunning) {
+                isRunning = true;
+                timer = setInterval(updateTimer, 1000);
+                startTimerBtn.disabled = true;
+                pauseTimerBtn.disabled = false;
+            }
+        }
+
+        function pauseTimer() {
+            clearInterval(timer);
+            isRunning = false;
+            startTimerBtn.disabled = false;
+            pauseTimerBtn.disabled = true;
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            isWorkTime = true;
+            timeLeft = workDurationInput.value * 60;
+            updateTimerDisplay();
+            startTimerBtn.disabled = false;
+        }
+
+        function updateTimer() {
+            timeLeft--;
+
+            if (timeLeft <= 0) {
+
+                const audio = new Audio('https://assets.mixkit.co/sfx/preview/mixkit-alarm-digital-clock-beep-989.mp3');
+                audio.play();
+
+                if (isWorkTime) {
+                    isWorkTime = false;
+                    timeLeft = breakDurationInput.value * 60;
+                    showNotification("Break Time! 🦝", "Time to relax like a capybara!");
+                } else {
+                    isWorkTime = true;
+                    timeLeft = workDurationInput.value * 60;
+                    showNotification("Work Time! ✍️", "Back to being productive!");
+                }
+            }
+
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+            timerDisplay.style.color = isWorkTime ? "var(--capy-dark)" : "var(--capy-green)";
+
+            if (timeLeft < 60) {
+                timerDisplay.style.animation = "pulse 1s infinite";
+            } else {
+                timerDisplay.style.animation = "none";
+            }
+        }
+
+        function showNotification(title, message) {
+            alert(`${title}\n${message}`);
+        }
+
+    </script>
+</body>
+
+</html>
